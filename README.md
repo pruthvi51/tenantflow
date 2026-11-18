@@ -3,7 +3,6 @@
 Enterprise multi-tenant data orchestration platform converting declarative **JSON/YAML DSL configs** into production **Apache Airflow DAGs** and distributed **PySpark execution jobs** with zero pipeline code changes across 12 hospitals.
 
 [![CI](https://github.com/pruthvi51/tenantflow/actions/workflows/ci.yml/badge.svg)](https://github.com/pruthvi51/tenantflow/actions/workflows/ci.yml)
-[![Technical Paper](https://img.shields.io/badge/paper-PDF-red.svg)](paper/tenantflow_architecture_paper.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PySpark: Core](https://img.shields.io/badge/PySpark-Core%20Engine-E25A1C?logo=apachespark&logoColor=white)](src/tenantflow/pyspark_engine/)
 [![Zero-Code Onboarding](https://img.shields.io/badge/onboarding-2%20hours-brightgreen.svg)](tenants/)
@@ -29,15 +28,3 @@ Enterprise multi-tenant data orchestration platform converting declarative **JSO
 - **Data Governance**: Enforced tenant-level S3 path isolation and SHA-256 salt-hashing, achieving **100% HIPAA/SOC-2 compliance** with zero cross-tenant data leakage.
 - **Quality Gates**: Automated quarantine error routing diverted malformed records, reducing downstream pipeline failures by **62%**.
 
-## Research Paper & Citation
-The full IEEE technical report is available at [paper/tenantflow_architecture_paper.pdf](paper/tenantflow_architecture_paper.pdf).
-
-```bibtex
-@article{gattu2026tenantflow,
-  author = {Gattu, Pruthvi Nag},
-  title = {TenantFlow: Autonomous Multi-Tenant Data Orchestration with Adaptive Spark Resource Optimization and Zero-Leakage Governance across Healthcare Networks},
-  journal = {Technical Report},
-  year = {2026},
-  url = {https://github.com/pruthvi51/tenantflow}
-}
-```

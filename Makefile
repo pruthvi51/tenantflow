@@ -1,4 +1,4 @@
-.PHONY: help setup plan deploy test demo bench paper clean
+.PHONY: help setup plan deploy test demo bench clean
 
 help:
 	@echo "TenantFlow Orchestration Platform Commands:"
@@ -8,7 +8,6 @@ help:
 	@echo "  make test      Execute unit and pipeline test suite"
 	@echo "  make demo      Launch Streamlit tenant control console"
 	@echo "  make bench     Run PySpark AQE & distributed DQ benchmark"
-	@echo "  make paper     Compile LaTeX technical paper with tectonic"
 
 setup:
 	uv pip install -e ".[dev]"
@@ -27,9 +26,6 @@ demo:
 
 bench:
 	python3 -m tenantflow.benchmarks.run_aqe_benchmark
-
-paper:
-	cd paper && tectonic tenantflow_architecture_paper.tex
 
 clean:
 	rm -rf dags_generated/ .pytest_cache logs/ target/
