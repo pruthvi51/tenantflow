@@ -1,8 +1,15 @@
 tenant_id: "hospital_08_trinity_health"
-name: "Trinity Health"
+name: "Trinity Health Integrated Care"
 tier: "STANDARD"
-sla_target_minutes: 45
-daily_record_volume: 600000
+sla_target_minutes: 50
+daily_record_volume: 570000
+source_system: "CERNER_SOARIAN"
+ehr_source_tables:
+  - "soarian_patient_visit"
+  - "soarian_clinician_dim"
+  - "soarian_financial_postings"
+schedule_cron: "20 * * * *"
+airflow_pool_slots: 4
 
 resource_config:
   executor_cores: 4
@@ -10,13 +17,16 @@ resource_config:
   executor_instances: 4
   shuffle_partitions: 24
   aqe_enabled: true
+  skew_salt_buckets: 6
+  skew_threshold_ratio: 3.5
+  hotspot_provider_share: 0.35
 
 isolation_policy:
-  storage_prefix: "s3://carelake-lakehouse/tenants/trinity_health/"
+  storage_prefix: "s3://carelake-lakehouse/tenants/hospital_08_trinity_health/"
   phi_masking: "STRICT_SALTED_SHA256"
   date_jitter_days: 14
 
 dq_gates:
-  null_threshold_pct: 0.02
+  null_threshold_pct: 0.025
   quarantine_enabled: true
-  quarantine_prefix: "s3://carelake-lakehouse/quarantine/trinity_health/"
+  quarantine_prefix: "s3://carelake-lakehouse/quarantine/hospital_08_trinity_health/"

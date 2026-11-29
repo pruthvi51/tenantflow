@@ -1,8 +1,16 @@
 tenant_id: "hospital_03_childrens_national"
-name: "Children's National Hospital"
+name: "Children's National Medical Center"
 tier: "ENTERPRISE"
 sla_target_minutes: 20
-daily_record_volume: 1500000
+daily_record_volume: 1580000
+source_system: "CERNER_MILLENNIUM"
+ehr_source_tables:
+  - "cerner_encounter"
+  - "cerner_prsnl_provider"
+  - "cerner_charge_event"
+  - "cerner_pediatric_immunizations"
+schedule_cron: "*/15 * * * *"
+airflow_pool_slots: 6
 
 resource_config:
   executor_cores: 6
@@ -10,13 +18,16 @@ resource_config:
   executor_instances: 6
   shuffle_partitions: 48
   aqe_enabled: true
+  skew_salt_buckets: 8
+  skew_threshold_ratio: 3.0
+  hotspot_provider_share: 0.58
 
 isolation_policy:
-  storage_prefix: "s3://carelake-lakehouse/tenants/childrens_national/"
+  storage_prefix: "s3://carelake-lakehouse/tenants/hospital_03_childrens_national/"
   phi_masking: "STRICT_SALTED_SHA256"
-  date_jitter_days: 14
+  date_jitter_days: 10
 
 dq_gates:
   null_threshold_pct: 0.01
   quarantine_enabled: true
-  quarantine_prefix: "s3://carelake-lakehouse/quarantine/childrens_national/"
+  quarantine_prefix: "s3://carelake-lakehouse/quarantine/hospital_03_childrens_national/"

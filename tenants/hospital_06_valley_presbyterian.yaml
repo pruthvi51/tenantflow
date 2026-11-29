@@ -1,8 +1,15 @@
 tenant_id: "hospital_06_valley_presbyterian"
-name: "Valley Presbyterian"
+name: "Valley Presbyterian Health Network"
 tier: "STANDARD"
-sla_target_minutes: 45
-daily_record_volume: 600000
+sla_target_minutes: 40
+daily_record_volume: 750000
+source_system: "MEDITECH_EXPANSE"
+ehr_source_tables:
+  - "meditech_adm_visits"
+  - "meditech_mis_provider_dict"
+  - "meditech_bar_claims"
+schedule_cron: "10 * * * *"
+airflow_pool_slots: 4
 
 resource_config:
   executor_cores: 4
@@ -10,13 +17,16 @@ resource_config:
   executor_instances: 4
   shuffle_partitions: 24
   aqe_enabled: true
+  skew_salt_buckets: 6
+  skew_threshold_ratio: 3.2
+  hotspot_provider_share: 0.40
 
 isolation_policy:
-  storage_prefix: "s3://carelake-lakehouse/tenants/valley_presbyterian/"
+  storage_prefix: "s3://carelake-lakehouse/tenants/hospital_06_valley_presbyterian/"
   phi_masking: "STRICT_SALTED_SHA256"
   date_jitter_days: 14
 
 dq_gates:
   null_threshold_pct: 0.02
   quarantine_enabled: true
-  quarantine_prefix: "s3://carelake-lakehouse/quarantine/valley_presbyterian/"
+  quarantine_prefix: "s3://carelake-lakehouse/quarantine/hospital_06_valley_presbyterian/"

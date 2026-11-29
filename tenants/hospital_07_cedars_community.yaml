@@ -1,8 +1,15 @@
 tenant_id: "hospital_07_cedars_community"
-name: "Cedars Community"
+name: "Cedars Community Regional Hospital"
 tier: "STANDARD"
 sla_target_minutes: 45
-daily_record_volume: 600000
+daily_record_volume: 660000
+source_system: "EPIC_CLARITY"
+ehr_source_tables:
+  - "epic_pat_enc"
+  - "epic_clarity_ser_providers"
+  - "epic_clm_values"
+schedule_cron: "15 * * * *"
+airflow_pool_slots: 4
 
 resource_config:
   executor_cores: 4
@@ -10,13 +17,16 @@ resource_config:
   executor_instances: 4
   shuffle_partitions: 24
   aqe_enabled: true
+  skew_salt_buckets: 6
+  skew_threshold_ratio: 3.5
+  hotspot_provider_share: 0.38
 
 isolation_policy:
-  storage_prefix: "s3://carelake-lakehouse/tenants/cedars_community/"
+  storage_prefix: "s3://carelake-lakehouse/tenants/hospital_07_cedars_community/"
   phi_masking: "STRICT_SALTED_SHA256"
   date_jitter_days: 14
 
 dq_gates:
   null_threshold_pct: 0.02
   quarantine_enabled: true
-  quarantine_prefix: "s3://carelake-lakehouse/quarantine/cedars_community/"
+  quarantine_prefix: "s3://carelake-lakehouse/quarantine/hospital_07_cedars_community/"

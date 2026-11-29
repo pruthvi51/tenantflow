@@ -1,8 +1,14 @@
 tenant_id: "hospital_12_desert_springs"
-name: "Desert Springs"
+name: "Desert Springs Community Clinic"
 tier: "LITE"
-sla_target_minutes: 120
-daily_record_volume: 100000
+sla_target_minutes: 150
+daily_record_volume: 145000
+source_system: "NEXTGEN_ENTERPRISE"
+ehr_source_tables:
+  - "nextgen_patient_encounter"
+  - "nextgen_provider_mstr"
+schedule_cron: "45 */2 * * *"
+airflow_pool_slots: 2
 
 resource_config:
   executor_cores: 2
@@ -10,13 +16,16 @@ resource_config:
   executor_instances: 2
   shuffle_partitions: 8
   aqe_enabled: true
+  skew_salt_buckets: 4
+  skew_threshold_ratio: 4.5
+  hotspot_provider_share: 0.18
 
 isolation_policy:
-  storage_prefix: "s3://carelake-lakehouse/tenants/desert_springs/"
+  storage_prefix: "s3://carelake-lakehouse/tenants/hospital_12_desert_springs/"
   phi_masking: "STRICT_SALTED_SHA256"
-  date_jitter_days: 14
+  date_jitter_days: 21
 
 dq_gates:
-  null_threshold_pct: 0.05
+  null_threshold_pct: 0.045
   quarantine_enabled: true
-  quarantine_prefix: "s3://carelake-lakehouse/quarantine/desert_springs/"
+  quarantine_prefix: "s3://carelake-lakehouse/quarantine/hospital_12_desert_springs/"

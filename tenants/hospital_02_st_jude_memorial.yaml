@@ -1,22 +1,33 @@
 tenant_id: "hospital_02_st_jude_memorial"
 name: "St. Jude Memorial Hospital"
 tier: "ENTERPRISE"
-sla_target_minutes: 20
-daily_record_volume: 1800000
+sla_target_minutes: 18
+daily_record_volume: 1920000
+source_system: "EPIC_CABOODLE"
+ehr_source_tables:
+  - "caboodle_encounter_fact"
+  - "caboodle_provider_dim"
+  - "caboodle_billing_account_fact"
+  - "caboodle_icu_vitals"
+schedule_cron: "*/15 * * * *"
+airflow_pool_slots: 8
 
 resource_config:
-  executor_cores: 6
-  executor_memory_gb: 12
+  executor_cores: 8
+  executor_memory_gb: 16
   executor_instances: 6
   shuffle_partitions: 48
   aqe_enabled: true
+  skew_salt_buckets: 10
+  skew_threshold_ratio: 2.8
+  hotspot_provider_share: 0.62
 
 isolation_policy:
-  storage_prefix: "s3://carelake-lakehouse/tenants/st_jude/"
+  storage_prefix: "s3://carelake-lakehouse/tenants/hospital_02_st_jude_memorial/"
   phi_masking: "STRICT_SALTED_SHA256"
   date_jitter_days: 14
 
 dq_gates:
   null_threshold_pct: 0.01
   quarantine_enabled: true
-  quarantine_prefix: "s3://carelake-lakehouse/quarantine/st_jude/"
+  quarantine_prefix: "s3://carelake-lakehouse/quarantine/hospital_02_st_jude_memorial/"

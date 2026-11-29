@@ -2,7 +2,15 @@ tenant_id: "hospital_01_metro_health"
 name: "Metro Health Academic Medical Center"
 tier: "ENTERPRISE"
 sla_target_minutes: 15
-daily_record_volume: 2500000
+daily_record_volume: 2450000
+source_system: "EPIC_CLARITY"
+ehr_source_tables:
+  - "epic_pat_enc"
+  - "epic_clarity_ser_providers"
+  - "epic_hsp_transactions"
+  - "epic_ed_iev_events"
+schedule_cron: "*/15 * * * *"
+airflow_pool_slots: 8
 
 resource_config:
   executor_cores: 8
@@ -10,13 +18,16 @@ resource_config:
   executor_instances: 8
   shuffle_partitions: 64
   aqe_enabled: true
+  skew_salt_buckets: 12
+  skew_threshold_ratio: 2.5
+  hotspot_provider_share: 0.68
 
 isolation_policy:
-  storage_prefix: "s3://carelake-lakehouse/tenants/metro_health/"
+  storage_prefix: "s3://carelake-lakehouse/tenants/hospital_01_metro_health/"
   phi_masking: "STRICT_SALTED_SHA256"
   date_jitter_days: 14
 
 dq_gates:
   null_threshold_pct: 0.01
   quarantine_enabled: true
-  quarantine_prefix: "s3://carelake-lakehouse/quarantine/metro_health/"
+  quarantine_prefix: "s3://carelake-lakehouse/quarantine/hospital_01_metro_health/"

@@ -1,8 +1,14 @@
 tenant_id: "hospital_11_oak_ridge"
-name: "Oak Ridge"
+name: "Oak Ridge Rehabilitation Hospital"
 tier: "LITE"
 sla_target_minutes: 120
-daily_record_volume: 100000
+daily_record_volume: 195000
+source_system: "ALLSCRIPTS_SUNRISE"
+ehr_source_tables:
+  - "sunrise_rehab_visits"
+  - "sunrise_care_providers"
+schedule_cron: "30 */2 * * *"
+airflow_pool_slots: 2
 
 resource_config:
   executor_cores: 2
@@ -10,13 +16,16 @@ resource_config:
   executor_instances: 2
   shuffle_partitions: 8
   aqe_enabled: true
+  skew_salt_buckets: 4
+  skew_threshold_ratio: 4.0
+  hotspot_provider_share: 0.20
 
 isolation_policy:
-  storage_prefix: "s3://carelake-lakehouse/tenants/oak_ridge/"
+  storage_prefix: "s3://carelake-lakehouse/tenants/hospital_11_oak_ridge/"
   phi_masking: "STRICT_SALTED_SHA256"
-  date_jitter_days: 14
+  date_jitter_days: 21
 
 dq_gates:
-  null_threshold_pct: 0.05
+  null_threshold_pct: 0.04
   quarantine_enabled: true
-  quarantine_prefix: "s3://carelake-lakehouse/quarantine/oak_ridge/"
+  quarantine_prefix: "s3://carelake-lakehouse/quarantine/hospital_11_oak_ridge/"

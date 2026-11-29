@@ -1,22 +1,32 @@
 tenant_id: "hospital_04_bay_regional"
-name: "Bay Regional"
+name: "Bay Regional Medical System"
 tier: "STANDARD"
-sla_target_minutes: 45
-daily_record_volume: 600000
+sla_target_minutes: 30
+daily_record_volume: 960000
+source_system: "EPIC_CLARITY"
+ehr_source_tables:
+  - "epic_pat_enc"
+  - "epic_clarity_ser_providers"
+  - "epic_arpb_transactions"
+schedule_cron: "0 * * * *"
+airflow_pool_slots: 4
 
 resource_config:
   executor_cores: 4
   executor_memory_gb: 8
   executor_instances: 4
-  shuffle_partitions: 24
+  shuffle_partitions: 32
   aqe_enabled: true
+  skew_salt_buckets: 8
+  skew_threshold_ratio: 3.0
+  hotspot_provider_share: 0.48
 
 isolation_policy:
-  storage_prefix: "s3://carelake-lakehouse/tenants/bay_regional/"
+  storage_prefix: "s3://carelake-lakehouse/tenants/hospital_04_bay_regional/"
   phi_masking: "STRICT_SALTED_SHA256"
   date_jitter_days: 14
 
 dq_gates:
-  null_threshold_pct: 0.02
+  null_threshold_pct: 0.015
   quarantine_enabled: true
-  quarantine_prefix: "s3://carelake-lakehouse/quarantine/bay_regional/"
+  quarantine_prefix: "s3://carelake-lakehouse/quarantine/hospital_04_bay_regional/"

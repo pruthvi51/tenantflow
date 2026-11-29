@@ -1,22 +1,31 @@
 tenant_id: "hospital_10_harbor_clinic"
-name: "Harbor Clinic"
+name: "Harbor Specialty Outpatient Clinic"
 tier: "LITE"
-sla_target_minutes: 120
-daily_record_volume: 100000
+sla_target_minutes: 105
+daily_record_volume: 235000
+source_system: "ATHENAHEALTH_EHR"
+ehr_source_tables:
+  - "athena_appointment_encounter"
+  - "athena_provider_directory"
+schedule_cron: "15 */2 * * *"
+airflow_pool_slots: 2
 
 resource_config:
   executor_cores: 2
   executor_memory_gb: 4
   executor_instances: 2
-  shuffle_partitions: 8
+  shuffle_partitions: 12
   aqe_enabled: true
+  skew_salt_buckets: 4
+  skew_threshold_ratio: 4.0
+  hotspot_provider_share: 0.22
 
 isolation_policy:
-  storage_prefix: "s3://carelake-lakehouse/tenants/harbor_clinic/"
+  storage_prefix: "s3://carelake-lakehouse/tenants/hospital_10_harbor_clinic/"
   phi_masking: "STRICT_SALTED_SHA256"
-  date_jitter_days: 14
+  date_jitter_days: 21
 
 dq_gates:
-  null_threshold_pct: 0.05
+  null_threshold_pct: 0.035
   quarantine_enabled: true
-  quarantine_prefix: "s3://carelake-lakehouse/quarantine/harbor_clinic/"
+  quarantine_prefix: "s3://carelake-lakehouse/quarantine/hospital_10_harbor_clinic/"

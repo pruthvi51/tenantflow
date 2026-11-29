@@ -1,22 +1,31 @@
 tenant_id: "hospital_09_pine_grove"
-name: "Pine Grove"
+name: "Pine Grove Rural Medical Center"
 tier: "LITE"
-sla_target_minutes: 120
-daily_record_volume: 100000
+sla_target_minutes: 90
+daily_record_volume: 280000
+source_system: "MEDITECH_EXPANSE"
+ehr_source_tables:
+  - "meditech_adm_visits"
+  - "meditech_mis_provider_dict"
+schedule_cron: "0 */2 * * *"
+airflow_pool_slots: 2
 
 resource_config:
   executor_cores: 2
   executor_memory_gb: 4
   executor_instances: 2
-  shuffle_partitions: 8
+  shuffle_partitions: 12
   aqe_enabled: true
+  skew_salt_buckets: 4
+  skew_threshold_ratio: 4.0
+  hotspot_provider_share: 0.25
 
 isolation_policy:
-  storage_prefix: "s3://carelake-lakehouse/tenants/pine_grove/"
+  storage_prefix: "s3://carelake-lakehouse/tenants/hospital_09_pine_grove/"
   phi_masking: "STRICT_SALTED_SHA256"
-  date_jitter_days: 14
+  date_jitter_days: 21
 
 dq_gates:
-  null_threshold_pct: 0.05
+  null_threshold_pct: 0.03
   quarantine_enabled: true
-  quarantine_prefix: "s3://carelake-lakehouse/quarantine/pine_grove/"
+  quarantine_prefix: "s3://carelake-lakehouse/quarantine/hospital_09_pine_grove/"

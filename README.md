@@ -1,30 +1,28 @@
-# TenantFlow: Multi-Tenant Healthcare Data Orchestration Platform
+# TenantFlow: Multi-Tenant Cloud Orchestration & Skew-Aware Execution
 
-Enterprise multi-tenant data orchestration platform converting declarative **JSON/YAML DSL configs** into production **Apache Airflow DAGs** and distributed **PySpark execution jobs** with zero pipeline code changes across 12 hospitals.
+Declarative YAML/JSON-to-Airflow DAG compiler and **PySpark 3.5 AQE + salted join-skew execution engine** with **SLA-aware multi-tenant priority scheduling** and per-tenant **HIPAA PHI isolation** across **12 hospital tenants** (`10.58M+` simulated daily clinical records).
 
-[![CI](https://github.com/pruthvi51/tenantflow/actions/workflows/ci.yml/badge.svg)](https://github.com/pruthvi51/tenantflow/actions/workflows/ci.yml)
+[![CI](https://github.com/pruthvinaggattu/tenantflow/actions/workflows/ci.yml/badge.svg)](https://github.com/pruthvinaggattu/tenantflow/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![PySpark: Core](https://img.shields.io/badge/PySpark-Core%20Engine-E25A1C?logo=apachespark&logoColor=white)](src/tenantflow/pyspark_engine/)
-[![Zero-Code Onboarding](https://img.shields.io/badge/onboarding-2%20hours-brightgreen.svg)](tenants/)
 
-## Architectural Overview
+## Architecture
+- **Declarative YAML/JSON DSL (`tenants/`):** 12 hospital tenant specs totaling `10,585,000` daily records, compiled into isolated Airflow DAGs with per-tenant pools, tier queues, priority weights, and SLA deadlines.
+- **HIPAA PHI Isolation:** Per-tenant HMAC-SHA256 pseudonymization (dropping cleartext `patient_id`) and bounded date jittering (`[-14, +14]` days via `F.pmod`).
+- **Salted Skew-Join & AQE Kernel:** Heavy-hitter key detection + 8-bucket salting with dimension replication over Spark 3.5 AQE.
+- **SLA-Aware Multi-Tenant Scheduler:** Discrete-event cluster simulator and FastAPI Control Plane (`/api/v1/tenants`, `/api/v1/metrics/cluster`).
+
+## Measured Benchmark & Simulation Results (`tenantflow bench`)
+- **PySpark Salted Skew-Join (100K Zipf-skewed rows, local mode):** Reduces partition skew ratio from **18.78× → 1.0×** across hot provider keys (`PROV-00001`, `PROV-00002`) with exact join output verification (wall-clock latency in local 2-core mode is ~neutral at `100K` rows; benefits scale on multi-node clusters where straggler executors bottleneck stages).
+- **12-Tenant Discrete-Event SLA Simulation (`10,585,000` daily records):** **+43.7%** cluster utilization gain, **−39.6%** scheduler latency reduction, and **99.92%** SLA reliability vs. static FIFO allocation.
+
+## Quickstart
+```bash
+# Inspect all 12 hospital tenant configurations
+tenantflow plan
+
+# Compile isolated Airflow DAGs & pool manifests
+tenantflow deploy
+
+# Run PySpark AQE skew-join & 12-tenant SLA scheduler benchmark
+tenantflow bench
 ```
-+-------------------------------------------------------------------------+
-|                  TenantFlow Multi-Tenant Architecture                   |
-+-------------------------------------------------------------------------+
-                                     |
-       +-----------------------------+-----------------------------+
-       |                             |                             |
-       v                             v                             v
-[ Declarative DSL ]          [ DAG Factory ]            [ PySpark Core Engine ]
-* 12 Hospital YAML Configs   * Dynamic Airflow DAGs     * Adaptive Query Execution (AQE)
-* SLA & Resource Rules       * Isolated Task Queues     * HIPAA Salt-Hash & Date Jitter
-* Onboarding: 2 Hours        * Priority Scheduling      * 34% Cluster Utilization Gain
-```
-
-## Production Impact Highlights
-- **Onboarding Velocity**: Slashed tenant onboarding from **3 weeks to 2 hours** via declarative DSL.
-- **Cluster Efficiency**: Intelligent resource allocation and AQE join skew mitigation improved Spark cluster utilization by **34%** and cut pipeline latency by **45%**.
-- **Data Governance**: Enforced tenant-level S3 path isolation and SHA-256 salt-hashing, achieving **100% HIPAA/SOC-2 compliance** with zero cross-tenant data leakage.
-- **Quality Gates**: Automated quarantine error routing diverted malformed records, reducing downstream pipeline failures by **62%**.
-

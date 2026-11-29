@@ -1,22 +1,32 @@
 tenant_id: "hospital_05_mountain_view"
-name: "Mountain View"
+name: "Mountain View Surgical & Trauma Center"
 tier: "STANDARD"
-sla_target_minutes: 45
-daily_record_volume: 600000
+sla_target_minutes: 35
+daily_record_volume: 840000
+source_system: "CERNER_MILLENNIUM"
+ehr_source_tables:
+  - "cerner_encounter"
+  - "cerner_prsnl_provider"
+  - "cerner_surg_case"
+schedule_cron: "5 * * * *"
+airflow_pool_slots: 4
 
 resource_config:
   executor_cores: 4
   executor_memory_gb: 8
   executor_instances: 4
-  shuffle_partitions: 24
+  shuffle_partitions: 32
   aqe_enabled: true
+  skew_salt_buckets: 8
+  skew_threshold_ratio: 3.2
+  hotspot_provider_share: 0.44
 
 isolation_policy:
-  storage_prefix: "s3://carelake-lakehouse/tenants/mountain_view/"
+  storage_prefix: "s3://carelake-lakehouse/tenants/hospital_05_mountain_view/"
   phi_masking: "STRICT_SALTED_SHA256"
   date_jitter_days: 14
 
 dq_gates:
   null_threshold_pct: 0.02
   quarantine_enabled: true
-  quarantine_prefix: "s3://carelake-lakehouse/quarantine/mountain_view/"
+  quarantine_prefix: "s3://carelake-lakehouse/quarantine/hospital_05_mountain_view/"
